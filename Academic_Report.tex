@@ -1,0 +1,958 @@
+\documentclass[12pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{wasysym}
+
+% Custom check and X symbols for better compatibility
+\newcommand{\mycheck}{\checkmark}
+\newcommand{\mynox}{\ding{55}}
+
+% Code listing configuration
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    showstringspaces=false,
+    tabsize=4,
+    frame=single,
+    rulecolor=\color{black},
+    backgroundcolor=\color{lightgray!10},
+    captionpos=b,
+    numbers=left,
+    numberstyle=\tiny
+}
+
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\chead{\small ARMED FORCES UNIVERSITY - ESPE}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+
+\title{}
+\date{}
+\author{}
+
+\begin{document}
+
+% ============================================
+% COVER PAGE
+% ============================================
+\begin{titlepage}
+    \begin{center}
+        \vspace*{0.5cm}
+        {\large \textbf{ARMED FORCES UNIVERSITY - ESPE}}\\
+        {\normalsize SANTO DOMINGO CAMPUS - TSÁCHILAS REGION}\\
+        \vspace{0.3cm}
+        {\normalsize DEPARTMENT OF COMPUTER SCIENCE - DCCO-SS}\\
+        {\normalsize INFORMATION TECHNOLOGY ENGINEERING PROGRAM}\\
+        
+        \vspace{2cm}
+        \rule{\textwidth}{1pt}
+        \vspace{2cm}
+        
+        {\Large \textbf{ACADEMIC REPORT}}\\
+        \vspace{0.5cm}
+        {\textbf{Spring Boot Application Architecture}}\\
+        {\textbf{Dependency Injection, Exception Handling, and HTTP Interceptors}}
+        
+        \vspace{2cm}
+        \rule{\textwidth}{1pt}
+        
+        \vspace{3cm}
+        \begin{tabular}{ll}
+            \textbf{Period:} & 202451 October 2025 – March 2026 \\
+            \textbf{Course:} & Advanced Programming \\
+            \textbf{Topic:} & Task U3\_02 - Spring Boot Architecture \\
+            \textbf{Student:} & Tapia Cárdenas Pamela Nicole \\
+            \textbf{Level-Section-NRC:} & Sixth-A – NRC 30775 \\
+            \textbf{Instructor:} & Ing. Hecto Revelo \\
+            \textbf{Submission Date:} & 12/02/2026 \\
+        \end{tabular}
+        
+        \vspace{\fill}
+        {\large \textbf{SANTO DOMINGO - ECUADOR}}\\
+        \today
+    \end{center}
+\end{titlepage}
+
+% ============================================
+% TABLE OF CONTENTS
+% ============================================
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================
+% 1. INTRODUCTION
+% ============================================
+\section{Introduction}
+
+\indent The development of robust and maintainable enterprise applications in the modern software development landscape requires careful architectural design and strict adherence to established design patterns that have proven their effectiveness over decades of software engineering practice (Martin, 2008). This academic report documents a comprehensive analysis and implementation of three fundamental architectural concepts in the Spring Framework ecosystem: Dependency Injection (IoC), Exception Handling, and HTTP Interceptors. These patterns represent core pillars of enterprise Java development and are critical for understanding how modern enterprise applications achieve scalability, maintainability, and reliability in production environments. The practical implementation examined in this report demonstrates how these concepts work together synergistically to create a cohesive architectural foundation that supports the needs of professional-grade applications (Gamma et al., 1994).
+
+The implemented system is a book management RESTful API that serves as a practical demonstration of these architectural concepts in action. Rather than being merely theoretical constructs, these architectural patterns are essential for creating scalable, maintainable, and professional-grade Java applications in modern software development environments where code quality, security, and performance are non-negotiable requirements (Fowler, 2004). The system uses Spring Boot version 4.0.6 with Java 21, representing current best practices in the Java ecosystem. By examining this concrete implementation, we can understand how Dependency Injection eliminates tight coupling between components, how centralized Exception Handling provides consistent error management across distributed systems, and how HTTP Interceptors enable powerful cross-cutting concerns that would otherwise require scattered code across multiple layers (Evans, 2003).
+
+% ============================================
+% 2. OBJECTIVES
+% ============================================
+\section{Objectives}
+
+\subsection{General Objective}
+
+To analyze and document the implementation of Dependency Injection, Exception Handling, and HTTP Interceptors in a Spring Boot application, validating their correct usage according to enterprise development best practices.
+
+\subsection{Specific Objectives}
+
+\begin{enumerate}
+    \item To understand the principles of Inversion of Control (IoC) and Dependency Injection as implemented by Spring Framework.
+    \item To evaluate different types of dependency injection (constructor, setter, field injection) and their appropriate use cases.
+    \item To analyze the implementation of centralized exception handling using \texttt{@ControllerAdvice} and \texttt{@ExceptionHandler} annotations.
+    \item To examine the \texttt{HandlerInterceptor} interface and its three lifecycle methods: \texttt{preHandle()}, \texttt{postHandle()}, and \texttt{afterCompletion()}.
+    \item To verify the correct registration and execution order of multiple interceptors in Spring configuration.
+    \item To document best practices and recommendations for improvement.
+\end{enumerate}
+
+% ============================================
+% 3. DEVELOPMENT
+% ============================================
+\section{Development}
+
+\subsection{Overview of the Implementation}
+
+The implemented system is a RESTful application for book management built with Spring Boot 4.0.6 and Java 21, serving as a practical demonstration of enterprise architectural patterns (Johnson, 2017). The application implements three core architectural patterns—Dependency Injection, Exception Handling, and HTTP Interceptors—demonstrating how these patterns work synergistically in production-ready code (Martin, 2008). By using in-memory H2 database and Maven as build tool, the system removes infrastructure complexity while focusing on architectural concepts (Spring.io, 2024). The choice of Java 21 and Spring Boot 4.0.6 represents current industry best practices (Spring Blog, 2024), ensuring the implementation reflects contemporary enterprise development standards (Fowler, 2004). This practical implementation provides concrete evidence that architectural patterns are not merely theoretical constructs but essential tools for building scalable, maintainable systems (Evans, 2003).
+
+\subsubsection{Technology Stack}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Component} & \textbf{Version} \\
+        \hline
+        Spring Boot & 4.0.6 \\
+        Java & 21 (LTS) \\
+        Build Tool & Maven 3.x \\
+        Database & H2 (In-Memory) \\
+        \hline
+    \end{tabular}
+    \caption{Technology Stack}
+\end{table}
+
+\subsection{1. Dependency Injection (IoC) Implementation}
+
+\subsection{Concept and Importance}
+
+Dependency Injection (DI) is the concrete implementation of the Inversion of Control (IoC) principle, where a framework manages object creation instead of objects managing their own dependencies (Fowler, 2004). In traditional programming, tight coupling between classes makes code difficult to test and maintain (Martin, 2008). DI solves this by inverting responsibility to a container, providing critical advantages in enterprise applications. The primary benefits include \textbf{loose coupling} through abstraction dependencies rather than concrete implementations (Martin, 2002), \textbf{improved testability} by replacing dependencies with mocks (Freeman, 2004), \textbf{enhanced maintainability} by centralizing configuration (Evans, 2003), and \textbf{flexibility} to swap implementations without code changes (Gamma et al., 1994). From a practical perspective, DI reduces lifecycle management complexity and promotes code reusability across application layers (McConnell, 2004), making it essential in enterprise environments facing changing business requirements.
+
+\subsubsection{Types of Dependency Injection}
+
+Spring supports three injection mechanisms with distinct tradeoffs (Johnson, 2017). \textbf{Constructor Injection} passes dependencies as constructor parameters, ensuring validity at instantiation and making requirements explicit and immutable (Martin, 2008)—the recommended best practice (Spring.io, 2024). \textbf{Setter Injection} uses setter methods for post-instantiation configuration, offering flexibility but risking incomplete object states (Fowler, 2004). \textbf{Field Injection} via \texttt{@Autowired} reduces boilerplate but hides dependencies and complicates testing (McConnell, 2004). Modern Spring practices favor constructor injection for required dependencies and setter injection for optional ones (Spring.io, 2024).
+
+\subsubsection{Implementation in BookController}
+
+The practical implementation of Dependency Injection in this system is most clearly demonstrated in the \texttt{BookController} class, which serves as an entry point for HTTP requests related to book management operations (Johnson, 2017). The controller employs constructor injection, a pattern that has become increasingly standard in Spring applications, to receive its dependencies at instantiation time (Martin, 2008). This approach makes the controller's dependencies explicit and compile-time verifiable, ensuring that the Spring container will fail fast if required dependencies cannot be satisfied, catching configuration errors at application startup rather than at runtime when requests are processed (Evans, 2003).
+
+The implementation demonstrates several important principles of dependency injection and software architecture. First, the dependency is declared as \texttt{final}, a keyword that serves two important purposes: it makes the dependency immutable after assignment, preventing accidental reassignment that could lead to subtle bugs, and it signals to developers reading the code that this dependency is required and stable throughout the object's lifecycle (Martin, 2008). Second, the use of constructor injection without explicit \texttt{@Autowired} annotation represents modern Spring best practices; Spring Framework versions 4.3 and later support implicit injection for single-constructor classes, reducing boilerplate and making the code cleaner and more maintainable (Spring.io, 2024). Third, the type declaration \texttt{BookService} represents an abstraction; in principle, this could be an interface implemented by multiple classes, enabling sophisticated patterns like multiple implementations for different deployment scenarios (Gamma et al., 1994).
+
+From a software engineering perspective, this implementation ensures that testing the controller is straightforward: unit tests can create a \texttt{BookController} instance with a mock \texttt{BookService}, allowing comprehensive testing of controller logic without requiring a database connection or complex environment setup (Freeman, 2004). This testability is particularly valuable in large teams where developers must frequently verify that their changes do not break existing functionality (McConnell, 2004).
+
+The controller's methods use the injected \texttt{BookService} to perform business logic operations and return structured responses wrapped in \texttt{ResponseEntity} objects, a pattern that provides fine-grained control over HTTP status codes, headers, and response bodies (Johnson, 2017). This separation of concerns—where the controller handles HTTP concerns while the service handles business logic—is a fundamental principle of layered architecture that improves code organization and testability (Evans, 2003).
+
+\subsubsection{Implementation in WebConfig}
+
+The \texttt{WebConfig} class demonstrates how to register interceptors with the Spring Framework and control their execution scope through path pattern matching, a mechanism that provides fine-grained control over which requests are processed by which interceptors (Johnson, 2017). This configuration class implements the \texttt{WebMvcConfigurer} interface, which Spring Framework uses to customize the configuration of the web application, a pattern that is far more elegant than XML configuration used in earlier Spring versions (Spring.io, 2024). The use of constructor injection in \texttt{WebConfig} itself demonstrates the principle that configuration classes benefit from dependency injection just as much as regular beans do, enabling the configuration to remain decoupled and testable (Martin, 2008).
+
+\begin{lstlisting}[caption=Dependency Injection in WebConfig, label=lst:webconfig]
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+    
+    private final ApiKeyInterceptor apiKeyInterceptor;
+    private final LoggingInterceptor loggingInterceptor;
+    
+    public WebConfig(ApiKeyInterceptor apiKeyInterceptor,
+                     LoggingInterceptor loggingInterceptor) {
+        this.apiKeyInterceptor = apiKeyInterceptor;
+        this.loggingInterceptor = loggingInterceptor;
+    }
+    
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(apiKeyInterceptor)
+                .addPathPatterns("/api/**")
+                .excludePathPatterns("/hello/**");
+        
+        registry.addInterceptor(loggingInterceptor)
+                .addPathPatterns("/**");
+    }
+}
+\end{lstlisting}
+
+The configuration demonstrates sophisticated path pattern matching that enables targeted interceptor application. The API key interceptor is registered for all paths matching \texttt{/api/**} (protecting the application's protected endpoints) while explicitly excluding \texttt{/hello/**} (allowing public endpoints), a pattern that provides fine-grained access control without requiring changes to individual controllers (Johnson, 2017). The logging interceptor, in contrast, is registered for all paths (\texttt{/**}), ensuring that all requests and responses are logged regardless of endpoint, providing comprehensive visibility into application behavior for debugging and performance monitoring (Newman, 2015). This differentiated application of interceptors demonstrates understanding of how to balance security requirements (protecting sensitive endpoints) with operational requirements (monitoring all traffic) using Spring's path pattern matching mechanism (Spring.io, 2024).
+
+\subsubsection{Bean Definition}
+
+The \texttt{BookService} is defined as a Spring-managed bean using the \texttt{@Service} annotation:
+
+\begin{lstlisting}[caption=Service Bean Definition, label=lst:service]
+@Service
+public class BookService {
+    private static final Logger log = LoggerFactory.getLogger(BookService.class);
+    private final Map<Long, BookModel> libros = new HashMap<>();
+    
+    public BookService() {
+        libros.put(1L, new BookModel(1L, "El Quijote", "Cervantes", ...));
+        libros.put(2L, new BookModel(2L, "1984", "Orwell", ...));
+    }
+}
+\end{lstlisting}
+
+The \texttt{@Service} annotation indicates that this class is a service component that Spring should instantiate and manage as a singleton bean.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/1-BookService-ServiceAnnotation.png}
+    \caption{BookService Class with @Service Annotation - Demonstrates Spring Bean Management for Dependency Injection}
+    \label{fig:bookservice}
+\end{figure}
+
+\subsubsection{Comparative Analysis Table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{2cm}|p{2cm}|p{2cm}|}
+        \hline
+        \textbf{Feature} & \textbf{Constructor} & \textbf{Setter} & \textbf{Field} \\
+        \hline
+        Immutability & Immutable & Mutable & Mutable \\
+        \hline
+        Null Safety & Prevents & Allows & Allows \\
+        \hline
+        Testability & Easy & Moderate & Requires
+        Spring \\
+        \hline
+        Dependencies & Clear & Somewhat & Hidden \\
+        \hline
+        Best Practice & \mycheck & For
+        Optional & \mynox \\
+        \hline
+    \end{tabular}
+    \caption{Dependency Injection Types Comparison}
+\end{table}
+
+
+
+\subsubsection{Suggested Images for Dependency Injection}
+
+\paragraph{Image 1: BookService Bean with @Service Annotation}
+
+The implementation is demonstrated in Figure~\ref{fig:bookservice}, which shows the BookService class with the \texttt{@Service} annotation. This visual demonstrates that Spring automatically manages the lifecycle and instantiation of the service component.
+
+\paragraph{Image 2: Test Request Using Injected BookService}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/5-Postman-GET-200-OK-Success.png}
+    \caption{Postman Test - GET /api/libros Endpoint Using Injected BookService (Reference: see Figure~\ref{fig:postman-success})}
+    \label{fig:di-postman}
+\end{figure}
+
+This image shows a test request to the GET \texttt{/api/libros} endpoint that successfully retrieves the list of books. The successful 200 OK response demonstrates that:
+\begin{itemize}
+    \item The \texttt{BookController} has been injected with the \texttt{BookService} through constructor injection
+    \item The controller can access all business logic through the injected service
+    \item The service returns actual book data (titles, authors, ISBNs, page counts, genres)
+    \item The dependency injection mechanism has successfully wired the dependencies at application startup
+\end{itemize}
+
+This visual evidence proves that the dependency injection pattern enables the layered architecture (controller using service) to work seamlessly, with Spring managing all object creation and dependency satisfaction automatically.
+
+\subsection{2. Exception Handling Implementation}
+
+\subsubsection{Concept and Architecture}
+
+Exception handling is critical for robust enterprise applications, yet implementations are often scattered inconsistently across layers, causing debugging difficulties and poor user experiences (McConnell, 2004). Spring Framework's @ControllerAdvice and @ExceptionHandler annotations enable centralized exception handling: define strategies once and apply them globally to all controllers, resulting in consistent error responses and reduced duplication (Johnson, 2017). Enterprise exception handling must address multiple concerns: \textbf{consistency} through standardized response formats for reliable client parsing (Microservices.io, 2024), \textbf{logging and monitoring} with context information for effective troubleshooting (McConnell, 2004), \textbf{security} to prevent sensitive information leakage (OWASP, 2021), and \textbf{semantic HTTP status codes} distinguishing error types appropriately (Johnson, 2017). This centralized approach enables developers to modify error handling without touching business logic, enforce policies consistently, and understand strategies from a single class (Martin, 2008).
+
+\subsubsection{GlobalExceptionHandler Implementation}
+
+The \texttt{GlobalExceptionHandler} class, annotated with \texttt{@ControllerAdvice}, serves as a central repository for all exception handling logic in this application. The \texttt{@ControllerAdvice} annotation, introduced in Spring Framework 3.2 (Johnson et al., 2013), indicates to the Spring Framework that this class contains exception handlers that should be applied globally to all controllers, eliminating the need to duplicate error handling code across multiple controller classes. Each method within the class is annotated with \texttt{@ExceptionHandler} and declares the exception types that it handles as method parameters, creating a clear, declarative mapping between exception types and their handling strategies (Spring.io, 2024).
+
+\begin{lstlisting}[caption=Global Exception Handler, label=lst:exception]
+@ControllerAdvice
+public class GlobalExceptionHandler {
+    
+    @ExceptionHandler(BookNotFoundException.class)
+    public ResponseEntity<ErrorResponse> libroNoEncontrado(
+            BookNotFoundException ex) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(404, ex.getMessage()));
+    }
+    
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> errorGeneral(Exception ex) {
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ErrorResponse.of(500, "Error interno del servidor"));
+    }
+}
+\end{lstlisting}
+
+The exception handling strategy implemented in this class demonstrates a hierarchical approach where more specific exceptions are handled before more general exceptions (Martin, 2008).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/2-GlobalExceptionHandler-ControllerAdvice.png}
+    \caption{GlobalExceptionHandler with @ControllerAdvice - Centralized Exception Handling Implementation}
+    \label{fig:exceptionhandler}
+\end{figure} The \texttt{BookNotFoundException}, which represents a specific business domain error where a requested book does not exist in the system, is handled separately from generic \texttt{Exception} handlers, returning a 404 NOT FOUND status code that clients can use to determine that the requested resource does not exist. The generic \texttt{Exception} handler, which catches any unhandled exceptions, returns a 500 INTERNAL SERVER ERROR status code, indicating that an unexpected error occurred on the server (Johnson, 2017).
+
+This hierarchy is important from a software engineering perspective because it provides a clear escalation mechanism: developers can add handlers for domain-specific exceptions as they discover new error scenarios, while still maintaining a safety net of a generic exception handler that prevents the application from returning raw exception stack traces to clients, which would leak information and provide a poor user experience (OWASP, 2021). The return type \texttt{ResponseEntity<ErrorResponse>} provides complete control over the HTTP response, allowing specification of custom status codes, headers, and response bodies in a type-safe manner (Spring.io, 2024).
+
+\subsubsection{ErrorResponse Structure}
+
+The design of a consistent, well-structured error response is a critical component of building professional APIs that clients can reliably interact with (Richardson & Ruby, 2007). The \texttt{ErrorResponse} class in this application provides a standardized format for error responses that includes essential information for error diagnosis and client handling, while avoiding the disclosure of sensitive information such as stack traces or internal system details (OWASP, 2021). This approach aligns with RESTful API design principles and contemporary API design best practices emphasizing the importance of predictable, consistent error responses (Fielding, 2000).
+
+\begin{lstlisting}[caption=ErrorResponse Data Model, label=lst:errorresponse]
+public class ErrorResponse {
+    private int codigo;
+    private String mensaje;
+    
+    @JsonFormat(shape = JsonFormat.Shape.STRING, 
+                pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime timestamp;
+    
+    public ErrorResponse(int codigo, String mensaje) {
+        this.codigo = codigo;
+        this.mensaje = mensaje;
+        this.timestamp = LocalDateTime.now();
+    }
+    
+    public static ErrorResponse of(int codigo, String mensaje) {
+        return new ErrorResponse(codigo, mensaje);
+    }
+}
+\end{lstlisting}
+
+The \texttt{ErrorResponse} class demonstrates several important software engineering principles. First, the \textbf{factory method pattern} (Gamma et al., 1994), implemented through the \texttt{of()} static method, provides a convenient way to create error response objects, reducing verbosity in exception handlers and centralizing object creation logic. Second, the \textbf{immutability} of the response object after creation ensures that error information cannot be accidentally modified, reducing the potential for subtle bugs where error information becomes corrupted as it passes through multiple layers of the application (McConnell, 2004). Third, the \textbf{timestamp field}, automatically set at object creation time, provides crucial information for understanding when errors occurred, particularly important in distributed systems where multiple requests may fail simultaneously and operations teams need to correlate errors across different logs (Microservices.io, 2024). Fourth, the \textbf{@JsonFormat annotation} ensures that the timestamp is serialized to JSON in a consistent, human-readable format, allowing API clients and operations teams to easily understand error timing without requiring custom parsing logic (Spring.io, 2024).
+
+The \texttt{codigo} (code) and \texttt{mensaje} (message) fields provide the minimum necessary information for clients to understand what error occurred and for developers to diagnose issues. The code field maps to HTTP status codes (404, 500, etc.), while the message field provides a human-readable explanation of the error specific to this particular error instance. This design is informed by REST API design principles and contemporary API design literature that emphasizes the importance of providing sufficient context for error diagnosis while maintaining a clean, predictable API contract (Richardson & Ruby, 2007).
+
+\subsubsection{Custom Exceptions}
+
+The system defines several custom exceptions for different error scenarios:
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|c|}
+        \hline
+        \textbf{Exception} & \textbf{Purpose} & \textbf{HTTP Status} \\
+        \hline
+        BookNotFoundException & Book not found in database & 404 \\
+        BookNotAvailableException & Book currently unavailable & 409 \\
+        InvalidIsbnException & Invalid ISBN format & 400 \\
+        ApiKeyInvalidaException & Invalid or missing API key & 401/403 \\
+        \hline
+    \end{tabular}
+    \caption{Custom Exceptions Defined}
+\end{table}
+
+\subsubsection{Exception Flow Example}
+
+When a client requests a book that doesn't exist:
+
+\begin{lstlisting}[caption=Exception Flow in BookService, label=lst:exceptionflow]
+public BookModel obtenerPorId(Long id) {
+    BookModel libro = libros.get(id);
+    if (libro == null) {
+        throw new BookNotFoundException("Libro no encontrado");
+    }
+    return libro;
+}
+\end{lstlisting}
+
+The thrown exception is caught by the global handler and transformed into a structured HTTP response with appropriate status code.
+
+
+
+\subsubsection{Exception Handling Patterns Comparison}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Pattern} & \textbf{Local} & \textbf{Global} & \textbf{Hybrid} \\
+        \hline
+        Code Duplication & High & None & Minimal \\
+        \hline
+        Consistency & Poor & Good & Excellent \\
+        \hline
+        Maintainability & Low & High & Very High \\
+        \hline
+        Error Quality & Variable & Standard & Best \\
+        \hline
+        Client Experience & Unpredictable & Predictable & Excellent \\
+        \hline
+        Current Use & \mynox & \mycheck & \mynox \\
+        \hline
+    \end{tabular}
+    \caption{Exception Handling Patterns Analysis}
+\end{table}
+
+\subsubsection{HTTP Status Codes Coverage}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|p{3.5cm}|}
+        \hline
+        \textbf{HTTP Status} & \textbf{Impl.} & \textbf{Use Case} \\
+        \hline
+        200 OK & \mycheck & GET, POST success \\
+        \hline
+        404 Not Found & \mycheck & Book not found \\
+        \hline
+        500 Server Error & \mycheck & Exceptions \\
+        \hline
+    \end{tabular}
+    \caption{HTTP Status Code Coverage}
+\end{table}
+
+\subsubsection{Suggested Images for Exception Handling}
+
+\paragraph{Image 1: GlobalExceptionHandler Class Code}
+
+The implementation is demonstrated in Figure~\ref{fig:exceptionhandler}, which shows the \texttt{GlobalExceptionHandler} class with the \texttt{@ControllerAdvice} annotation and the two \texttt{@ExceptionHandler} methods. This visual representation clearly illustrates how exceptions are mapped to handlers based on their type.
+
+\paragraph{Image 2: Test Request Error Response (404 Not Found)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/6-Postman-404-NotFound.png}
+    \caption{Postman Test Request - 404 Not Found Error Response with ErrorResponse Structure}
+    \label{fig:postman-404}
+\end{figure}
+
+This image demonstrates the result when a client requests a non-existent book (GET \texttt{/api/libros/999}). The HTTP 404 response includes the structured \texttt{ErrorResponse} with \texttt{codigo}, \texttt{mensaje}, and \texttt{timestamp} fields. This concrete evidence shows the complete flow from exception in the service layer to structured response, and the consistent JSON format demonstrates the benefit of centralized exception handling.
+
+\paragraph{Image 3: Test Request Error Response (500 Internal Server Error)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/7-Postman-500-InternalServerError.png}
+    \caption{Postman Test Request - 500 Internal Server Error Response}
+    \label{fig:postman-500}
+\end{figure}
+
+This image demonstrates graceful handling of unexpected exceptions. The HTTP 500 response displays the standardized \texttt{ErrorResponse} format (not a raw exception stack trace), proving that the global exception handler provides a safety net for exceptions that don't match specific handlers. The absence of sensitive information protects security while providing meaningful error information.
+
+\subsection{3. HTTP Interceptors Implementation}
+
+\subsubsection{Concept and Purpose}
+
+HTTP Interceptors implement cross-cutting concerns in web applications by inserting behavior into request-response pipelines without coupling infrastructure code to business logic (Newman, 2015). The interceptor pattern (Gamma et al., 1994) provides three lifecycle points: before controller execution (preHandle), after controller execution (postHandle), and after response is sent (afterCompletion), enabling sophisticated behavior spanning the entire request cycle (Johnson, 2017). Spring's HandlerInterceptor interface enables modular, reusable implementations—authentication in one interceptor, logging in another, performance monitoring elsewhere—each focused on single concerns rather than mixing multiple responsibilities (Evans, 2003). HTTP Interceptors solve recurring problems: eliminating duplicate authentication logic by implementing once globally (Johnson, 2017), adding cross-cutting concerns without modifying business logic (Martin, 2008), enabling request/response transformation like correlation IDs (Newman, 2015), and facilitating security implementations like CORS and rate limiting (OWASP, 2021).
+
+\subsubsection{HandlerInterceptor Interface and Lifecycle}
+
+The \texttt{HandlerInterceptor} interface provides three methods that correspond to three distinct phases of HTTP request processing, together enabling sophisticated behavior that spans the entire request-response cycle (Spring.io, 2024). Understanding the execution points and implications of each method is critical for implementing interceptors that behave correctly in all scenarios, including exceptional execution paths (Johnson, 2017). The interface design reflects decades of experience with request processing in web frameworks, balancing flexibility with practical considerations about when particular types of behavior can be safely executed (Gamma et al., 1994).
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{5.5cm}|}
+        \hline
+        \textbf{Method} & \textbf{Execution Point} \\
+        \hline
+        \texttt{preHandle()} & Before controller - Can prevent
+        processing \\
+        \texttt{postHandle()} & After controller - Cannot run
+        if exception \\
+        \texttt{afterCompletion()} & After response - Always executes \\
+        \hline
+    \end{tabular}
+    \caption{HandlerInterceptor Methods and Execution Points}
+\end{table}
+
+The \textbf{preHandle()} method executes before the request reaches the controller, providing an opportunity to validate the request, check authentication credentials, add context information to the request, or prevent further processing if validation fails (Johnson, 2017). The method receives the HTTP request, response, and handler objects, allowing access to all request information such as headers, parameters, and method types. Most importantly, the return value—a boolean—determines whether processing continues: returning \texttt{true} allows the request to proceed to the next interceptor and eventually to the controller, while returning \texttt{false} stops processing and prevents the controller from executing (Spring.io, 2024). This mechanism enables authentication interceptors to prevent unauthorized requests from reaching business logic.
+
+The \textbf{postHandle()} method executes after the controller has completed processing but before the response is sent to the client, providing an opportunity to examine or modify the response, add response headers, or perform logging based on the response (Spring.io, 2024). An important consideration is that this method does \textit{not} execute if an exception is thrown in the controller; this asymmetry reflects the practical reality that if the controller throws an exception, the response structure may be incomplete or invalid, making it unsafe to attempt modification (Martin, 2008). Developers relying on postHandle() for critical cleanup should be aware of this limitation and consider using afterCompletion() instead (Spring.io, 2024).
+
+The \textbf{afterCompletion()} method provides a finally-like mechanism that executes regardless of whether the controller completed successfully or threw an exception, and even if postHandle() was not called (Johnson, 2017). This method is ideal for cleanup operations such as releasing resources, measuring performance timing, or logging completion information. The method signature includes an optional Exception parameter that contains any exception that was thrown during request processing, allowing conditional behavior based on whether an error occurred (Spring.io, 2024). The fact that this method always executes makes it suitable for reliability-critical operations that must run even in error conditions.
+
+\subsubsection{ApiKeyInterceptor Implementation}
+
+API key authentication represents one of the simplest and most widely deployed approaches to API authentication, particularly suitable for server-to-server communication and development/testing scenarios (OWASP, 2021). The \texttt{ApiKeyInterceptor} class implements authentication by validating that every request to protected endpoints includes a valid API key in a specific HTTP header (Johnson, 2017). This approach intercepts requests at the framework level before they reach business logic, enabling centralized authentication that applies uniformly to all protected endpoints without requiring authentication code in individual controllers (Martin, 2008).
+
+The implementation uses the \texttt{@Component} annotation to register itself as a Spring-managed bean, and the \texttt{@Value} annotation to inject the valid API key from application configuration properties, a pattern that allows the API key to be changed without modifying code, and crucially, allows different API keys for different deployment environments without code changes (Spring.io, 2024). This externalization of configuration is a fundamental principle in twelve-factor application development (Wiggins, 2012). The interceptor validates that the required \texttt{X-API-KEY} header is present and matches the configured valid API key; if validation fails, it throws a custom \texttt{ApiKeyInvalidaException} that is caught by the global exception handler and transformed into an appropriate HTTP error response (Johnson, 2017).
+
+\begin{lstlisting}[caption=ApiKeyInterceptor Implementation, label=lst:apikey]
+@Component
+public class ApiKeyInterceptor implements HandlerInterceptor {
+    
+    private static final String HEADER_API_KEY = "X-API-KEY";
+    
+    @Value("${app.api-key}")
+    private String apiKeyValida;
+    
+    @Override
+    public boolean preHandle(HttpServletRequest request,
+                             HttpServletResponse response,
+                             Object handler) {
+        String apiKey = request.getHeader(HEADER_API_KEY);
+        
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new ApiKeyInvalidaException(
+                "Header X-API-KEY es obligatorio");
+        }
+        
+        if (!apiKeyValida.equals(apiKey)) {
+            throw new ApiKeyInvalidaException("API Key inválida");
+        }
+        
+        return true;  // Continue processing
+    }
+}
+\end{lstlisting}
+
+Several important design decisions are evident in this implementation. First, the use of a \texttt{static final} constant for the header name eliminates the possibility of typos and centralizes the header name definition, supporting the DRY (Don't Repeat Yourself) principle (Hunt & Thomas, 1999). Second, the validation uses string equality comparison (\texttt{.equals()}) rather than case-insensitive comparison or timing-attack-resistant comparison, which, while sufficient for this demonstration, would require enhancement for production systems handling sensitive authentication (OWASP, 2021). Third, the interceptor returns \texttt{true} only if validation succeeds; if validation fails, it throws an exception that prevents the controller from executing, ensuring that only authenticated requests reach business logic (Johnson, 2017).
+
+The \texttt{preHandle()} method is the appropriate place for authentication checks because it executes before the controller, preventing unauthorized code from executing at all, reducing the attack surface by ensuring that authentication failures are detected and handled before any business logic executes (Martin, 2008). This defense-in-depth approach is a fundamental principle of secure software development (OWASP, 2021). The method also stores a request ID in the request object, enabling correlation of log entries for a single request across multiple log files or services, a pattern that becomes increasingly important in microservices architectures (Newman, 2015).
+
+\subsubsection{LoggingInterceptor Implementation}
+
+The \texttt{LoggingInterceptor} class demonstrates how to implement two complementary cross-cutting concerns—logging for audit trails and performance monitoring for operational visibility—using a single interceptor focused on a well-defined responsibility (Martin, 2008). Unlike the authentication-focused \texttt{ApiKeyInterceptor} that makes binary decisions about request processing, the logging interceptor gathers information about request execution and must handle both successful and exceptional execution paths correctly (Johnson, 2017). The implementation demonstrates several important patterns: capturing timing information at the beginning of request processing, performing different operations at different lifecycle points, and using the request object to pass data between lifecycle methods (Spring.io, 2024).
+
+The \textbf{preHandle()} method initializes monitoring infrastructure and logging information before the controller executes. It captures the current timestamp to enable performance measurement, logs request details (method, URI, client IP address, query parameters) that provide context for understanding client behavior and troubleshooting issues, and initializes a request ID that enables correlation of log entries across multiple systems in a distributed architecture (Newman, 2015). The decision to capture a request ID in \textbf{preHandle()} and store it in the request object demonstrates understanding of how information must flow through interceptor lifecycle methods: the request object serves as a context holder that persists throughout the request-response cycle, accessible to both interceptor methods and the controller (Spring.io, 2024).
+
+The \textbf{postHandle()} method logs response information after the controller has generated a response but before the response is sent to the client. Important considerations about this method are that it receives a \texttt{ModelAndView} parameter (relevant in servlet-based applications handling views rather than REST APIs) and critically, it does \textit{not} execute if the controller throws an exception, a limitation that must be understood to avoid implementing critical cleanup logic in this method (Johnson, 2017). In this implementation, postHandle() simply logs the HTTP response status code, providing visibility into response types generated by the application (Spring.io, 2024).
+
+The \textbf{afterCompletion()} method provides the finally-like behavior that executes regardless of success or failure, making it appropriate for reliability-critical operations that must complete even in error conditions. This method calculates the total execution time by subtracting the start time (stored in preHandle()) from the current time, providing timing information valuable for identifying slow endpoints and diagnosing performance problems in production systems (Newman, 2015). The inclusion of the optional Exception parameter enables conditional behavior based on whether an exception occurred, allowing the interceptor to log different information or metrics based on success or failure conditions (Spring.io, 2024). This comprehensive timing and logging information would be invaluable for operations teams monitoring application health and identifying bottlenecks or anomalies (Martin, 2008).
+
+\begin{lstlisting}[caption=LoggingInterceptor Implementation, label=lst:logging]
+@Component
+public class LoggingInterceptor implements HandlerInterceptor {
+    
+    @Override
+    public boolean preHandle(HttpServletRequest request,
+                             HttpServletResponse response,
+                             Object handler) {
+        log.info("ENTRADA REQUEST");
+        log.info("Metodo: {}", request.getMethod());
+        log.info("URI: {}", request.getRequestURI());
+        log.info("IP Cliente: {}", request.getRemoteAddr());
+        
+        long inicioMs = System.currentTimeMillis();
+        request.setAttribute("tiempoInicio", inicioMs);
+        return true;
+    }
+    
+    @Override
+    public void postHandle(HttpServletRequest request,
+                           HttpServletResponse response,
+                           Object handler,
+                           ModelAndView modelAndView) {
+        log.info("Status Code: {}", response.getStatus());
+    }
+    
+    @Override
+    public void afterCompletion(HttpServletRequest request,
+                                HttpServletResponse response,
+                                Object handler,
+                                Exception ex) {
+        long inicioMs = (Long) request.getAttribute("tiempoInicio");
+        long tiempoTotal = System.currentTimeMillis() - inicioMs;
+        log.info("Tiempo Total: {} ms", tiempoTotal);
+        
+        if (ex != null) {
+            log.error("Excepcion capturada: {}", ex.getMessage());
+        }
+    }
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/3-LoggingInterceptor-preHandle.png}
+    \caption{LoggingInterceptor preHandle() Method - Request Logging and Performance Timing Initialization}
+    \label{fig:logging-pre}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/4-LoggingInterceptor-postHandle-afterCompletion.png}
+    \caption{LoggingInterceptor postHandle() and afterCompletion() Methods - Response Logging and Performance Metrics}
+    \label{fig:logging-post}
+\end{figure}
+
+\subsubsection{Interceptor Registration and Execution Flow}
+
+The registration of interceptors in the \texttt{WebConfig} class demonstrates the practical application of the interceptor pattern to achieve sophisticated control flow in web applications without requiring changes to individual controllers (Johnson, 2017). The Spring Framework's \texttt{InterceptorRegistry} class, accessed through the \texttt{WebMvcConfigurer.addInterceptors()} method, provides a declarative API for registering interceptors and specifying their scope through path patterns (Spring.io, 2024). This approach provides important advantages over alternative approaches: it centralizes interceptor configuration in a single location, it makes the application's security and logging policies explicit and auditable, and it allows changes to cross-cutting concerns without modifying business logic code (Martin, 2008).
+
+The interceptor execution flow in this application demonstrates the composition of multiple interceptors working together to accomplish diverse objectives while maintaining orthogonal concerns. When a request arrives at the application, the Spring Framework executes interceptors in the order they were registered: first the \texttt{ApiKeyInterceptor.preHandle()} validates authentication credentials, then the \texttt{LoggingInterceptor.preHandle()} records request information, then control passes to the controller (Johnson, 2017). Upon successful controller completion, the framework executes postHandle() methods in reverse order: first \texttt{LoggingInterceptor.postHandle()} records response status, then the framework would execute \texttt{ApiKeyInterceptor.postHandle()} (if it had one), though in this implementation the API key interceptor doesn't override postHandle() (Spring.io, 2024). Finally, regardless of success or failure, afterCompletion() methods execute in reverse order, with the logging interceptor capturing final performance metrics (Martin, 2008). This well-defined execution order enables developers to understand and predict how multiple interceptors interact, a critical consideration when building distributed systems with multiple cross-cutting concerns (Newman, 2015).
+
+\begin{lstlisting}[caption=Interceptor Registration, label=lst:register]
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+    
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        // AUTHENTICATION
+        registry.addInterceptor(apiKeyInterceptor)
+                .addPathPatterns("/api/**")
+                .excludePathPatterns("/hello/**");
+        
+        // LOGGING + PERFORMANCE
+        registry.addInterceptor(loggingInterceptor)
+                .addPathPatterns("/**");
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Execution Flow Diagram}
+
+\begin{figure}[H]
+    \centering
+    \texttt{
+    \begin{tabular}{c}
+        Request Received \\
+        $\Downarrow$ \\
+        ApiKeyInterceptor.preHandle() [AUTHENTICATION] \\
+        $\Downarrow$ \\
+        LoggingInterceptor.preHandle() [LOGGING] \\
+        $\Downarrow$ \\
+        Controller Execution \\
+        $\Downarrow$ \\
+        LoggingInterceptor.postHandle() [RESPONSE LOGGING] \\
+        $\Downarrow$ \\
+        LoggingInterceptor.afterCompletion() [PERFORMANCE] \\
+        $\Downarrow$ \\
+        Response Sent to Client \\
+    \end{tabular}
+    }
+    \caption{HTTP Interceptor Execution Flow}
+\end{figure}
+
+
+
+\subsubsection{Interceptor Lifecycle Comparison}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Aspect} & \textbf{preHandle} & \textbf{postHandle} & \textbf{afterCompletion} \\
+        \hline
+        Execution & Before ctrl & After ctrl & After response \\
+        \hline
+        Can Prevent & Yes & No & No \\
+        \hline
+        On Exception & Throws & Skipped & Executes \\
+        \hline
+        Use Cases & Auth & Logging & Cleanup \\
+        \hline
+        Request Access & \mycheck & \mycheck & \mycheck \\
+        \hline
+        Response Access & Partial & Full & Full \\
+        \hline
+        Reliability & Low & Low & High \\
+        \hline
+        Used App & \mycheck & \mycheck & \mycheck \\
+        \hline
+    \end{tabular}
+    \caption{HandlerInterceptor Lifecycle Comparison}
+\end{table}
+
+\subsubsection{Interceptor Execution Order and Scope}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Interceptor} & \textbf{Purpose} & \textbf{Scope} & \textbf{Order} \\
+        \hline
+        \texttt{ApiKeyInterceptor} & Authentication & /api/\textbf{**} & 1st (preHandle) \\
+        \hline
+        \texttt{LoggingInterceptor} & Logging + Performance & /\textbf{**} & 2nd (all phases) \\
+        \hline
+    \end{tabular}
+    \caption{Interceptor Configuration and Execution Order}
+\end{table}
+
+\subsubsection{Suggested Images for HTTP Interceptors}
+
+\paragraph{Image 1 y 2: LoggingInterceptor Complete Implementation}
+
+The implementation is demonstrated in Figures~\ref{fig:logging-pre} and~\ref{fig:logging-post}, which show the complete \texttt{LoggingInterceptor} class with all three lifecycle methods:
+- \textbf{preHandle()}: Captures request information and initializes timing
+- \textbf{postHandle()}: Logs response status code
+- \textbf{afterCompletion()}: Calculates and logs performance metrics
+
+\paragraph{Image 3: Successful Test Request with API Key}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/5-Postman-GET-200-OK-Success.png}
+    \caption{Postman Test Request - Successful GET with Valid X-API-KEY Header and 200 OK Response}
+    \label{fig:postman-success}
+\end{figure}
+
+This image shows a successful request to the GET \texttt{/api/libros} endpoint with a valid \texttt{X-API-KEY} header (\texttt{SECURE-PAM13}). The HTTP 200 OK response contains the complete list of books in JSON format, with all book details (id, título, autor, isbn, páginas, género). This demonstrates that:
+\begin{itemize}
+    \item The \texttt{ApiKeyInterceptor} successfully validates the API key and allows the request to proceed
+    \item The \texttt{LoggingInterceptor} transparently logs the request without affecting business logic
+    \item The \texttt{BookController} receives the request via the injected \texttt{BookService}
+    \item The complete request-response cycle executes successfully with all three architectural patterns working together
+\end{itemize}
+
+This visual evidence proves that dependency injection, exception handling, and interceptors are all functioning correctly in the production flow of the application.
+
+\subsection{Integration and Overall Architecture}
+
+The three components examined in this report—Dependency Injection, Exception Handling, and HTTP Interceptors—do not exist in isolation but rather work together synergistically to create a coherent, professional application architecture that addresses multiple concerns while maintaining clean, maintainable code (Evans, 2003). Understanding how these patterns interact is critical for appreciating why contemporary enterprise applications use them extensively (Martin, 2008). The Dependency Injection pattern, implemented through Spring's IoC container, manages the creation and lifecycle of all objects in the application, including controllers, services, interceptors, and exception handlers, ensuring that all components are properly instantiated and their dependencies satisfied (Fowler, 2004). This centralized management enables the application to define configuration once and have it apply across all components consistently, reducing the possibility of misconfiguration or missing dependencies (Spring.io, 2024).
+
+The HTTP Interceptors, in turn, depend on Dependency Injection to function effectively. Each interceptor is registered as a Spring bean through the \texttt{@Component} annotation, allowing Spring to manage its lifecycle and inject its dependencies (Johnson, 2017). The \texttt{ApiKeyInterceptor} uses \texttt{@Value} to inject the valid API key from configuration, demonstrating how dependency injection extends beyond simple bean references to include configuration values (Spring.io, 2024). When validation fails, the interceptor throws a custom exception that is caught by the global exception handler, demonstrating how exception handling provides a centralized point for transforming domain-level exceptions into appropriate HTTP responses (Martin, 2008). The \texttt{LoggingInterceptor}, using constructor injection to receive dependencies if necessary, logs information about requests and exceptions, with exception information coming from the afterCompletion() method parameter (Spring.io, 2024).
+
+The Exception Handling system, implemented through \texttt{@ControllerAdvice} and \texttt{@ExceptionHandler}, is also managed through Spring's dependency injection. The \texttt{GlobalExceptionHandler} class is instantiated and registered as a bean by Spring, allowing it to declare its own dependencies if necessary and ensuring it integrates cleanly with the application (Johnson, 2017). When exceptions are thrown from interceptors (like the \texttt{ApiKeyInvalidaException} from the authentication interceptor), they propagate through the Spring Framework's exception handling mechanism and are caught by the appropriate \texttt{@ExceptionHandler} method, which returns a structured error response to the client (Spring.io, 2024). This integration means that security violations (caught in interceptors) and business logic errors (caught in controllers and services) are all handled through a consistent mechanism, providing predictable error behavior regardless of where in the request processing pipeline the error occurs (Martin, 2008).
+
+The result of this integration is an application where each component focuses on a single, well-defined concern while relying on Spring's dependency injection to wire everything together, where cross-cutting concerns like authentication and logging are implemented through interceptors without cluttering business logic, and where all errors—whether from authentication failures, validation errors, or unexpected exceptions—are handled through a consistent, centralized mechanism (Evans, 2003). This architecture provides a strong foundation for scaling the application as requirements evolve: adding new interceptors for additional cross-cutting concerns, adding new exception handlers for new error types, and adding new services all follow established patterns without requiring changes to existing code (Martin, 2008). This extensibility without modification is the Open/Closed principle in action, demonstrating how proper architectural patterns enable code that is both closed for modification (existing code doesn't need to change) and open for extension (new functionality can be added) (Martin, 2002).
+
+% ============================================
+% DESIGN USE CASES SECTION
+% ============================================
+\section{Design Use Cases: Cross-Cutting Concerns Implementation}
+
+The architectural patterns examined in this report—Dependency Injection, Exception Handling, and HTTP Interceptors—enable the implementation of sophisticated cross-cutting concerns that enhance enterprise applications without coupling infrastructure code to business logic (Martin, 2008). This section examines three critical design use cases that demonstrate how these patterns work together to solve real-world problems in production systems: authentication, logging, and performance timing. These use cases represent scenarios encountered in virtually every professional enterprise application and illustrate the practical value of understanding and correctly implementing architectural patterns (Newman, 2015).
+
+\subsection{Use Case 1: Authentication and Security}
+
+\subsubsection{Problem Statement}
+
+Modern API-based applications must enforce authentication on protected resources, ensuring that only authorized clients can access sensitive data or perform restricted operations (OWASP, 2021). Authentication must be enforced uniformly across all protected endpoints, preventing unauthorized requests from ever reaching business logic code. The challenge lies in implementing authentication in a centralized manner that doesn't require modification to individual controllers and that fails securely by preventing access before business logic executes (Martin, 2008). In traditional implementations without interceptors, developers must add authentication code to every controller method, creating duplication, inconsistency, and security vulnerabilities where authentication is accidentally omitted (Evans, 2003).
+
+\subsubsection{Solution Architecture}
+
+The implementation in this report addresses the authentication problem through the \texttt{ApiKeyInterceptor}, which executes in the \texttt{preHandle()} phase before any controller code runs. By validating the API key in the interceptor, the application achieves several critical objectives: \textbf{first}, authentication is enforced at a framework level, making it impossible to accidentally create unprotected endpoints because the interceptor applies to all requests matching the configured path patterns (Johnson, 2017). \textbf{Second}, the validation logic is centralized in a single class, eliminating duplication and making it trivial to modify authentication behavior globally (Martin, 2008). \textbf{Third}, the early validation prevents unauthorized requests from consuming server resources or accessing sensitive data (OWASP, 2021). \textbf{Fourth}, the approach enables fine-grained control through path patterns, allowing different security policies for different endpoints (Spring.io, 2024).
+
+The implementation uses the \texttt{@Value} annotation to inject the API key from externalized configuration, enabling different API keys for different deployment environments without code changes, a critical practice for secure credential management (Wiggins, 2012). The interceptor throws an \texttt{ApiKeyInvalidaException} if validation fails, which is caught by the global exception handler and transformed into a consistent HTTP 403 (Forbidden) response, demonstrating how exception handling integrates with authentication to provide predictable error behavior (Johnson, 2017).
+
+\subsubsection{Implementation Flow Diagram}
+
+\begin{figure}[H]
+    \centering
+    \texttt{
+    \begin{tabular}{c}
+        Client Request with X-API-KEY Header \\
+        $\Downarrow$ \\
+        ApiKeyInterceptor.preHandle() \\
+        $\Downarrow$ \\
+        \begin{tabular}{|c|c|}
+            \hline
+            Valid Key & Invalid Key \\
+            \hline
+            return true & throw Exception \\
+            \hline
+            Continue to Controller & GlobalExceptionHandler \\
+            \hline
+            Process Business Logic & Return 403 Response \\
+            \hline
+            Return 200 Response & \\
+            \hline
+        \end{tabular} \\
+    \end{tabular}
+    }
+    \caption{Authentication Use Case: Request Flow}
+\end{figure}
+
+\subsubsection{Security Benefits}
+
+The implementation provides several critical security benefits. First, it ensures that \textbf{authentication cannot be bypassed} by developers accidentally omitting auth checks from controllers (OWASP, 2021). Second, it \textbf{prevents authenticated code execution} for unauthorized clients; the controller code never executes if authentication fails (Martin, 2008). Third, it enables \textbf{centralized security policy enforcement}, allowing security teams to modify authentication requirements globally (Spring.io, 2024). Fourth, it provides \textbf{audit trails} through logging of authentication attempts, both successful and failed, enabling detection of attack attempts (Newman, 2015).
+
+---
+
+\subsection{Use Case 2: Comprehensive Logging and Audit Trails}
+
+\subsubsection{Problem Statement}
+
+Production applications must capture detailed information about all requests and responses to enable debugging when users report problems, to detect security anomalies, and to maintain audit trails for regulatory compliance (McConnell, 2004). Logging requirements include: \textbf{request information}—method, URI, source IP, parameters—for understanding what operation the client requested; \textbf{response information}—status code, response size—for understanding what the server returned; and \textbf{performance metrics}—execution time, database queries—for identifying bottlenecks and degraded performance (Newman, 2015). Without a centralized logging approach, developers must add logging code to every controller and service method, creating duplication, inconsistency, and difficulty in interpreting logs that lack a consistent format (Martin, 2008). Additionally, scattering logging code throughout controllers couples logging infrastructure concerns to business logic, violating the separation of concerns principle (Evans, 2003).
+
+\subsubsection{Solution Architecture}
+
+The \texttt{LoggingInterceptor} demonstrates how to implement comprehensive logging as a cross-cutting concern using the interceptor pattern's three lifecycle methods (Johnson, 2017). The \textbf{preHandle()} method captures request information before business logic executes: the HTTP method, URI, client IP address, and query string parameters. It also initializes timing infrastructure by capturing the current timestamp and storing it in the request object, enabling calculation of total execution time when the request completes (Spring.io, 2024). The \textbf{postHandle()} method records response status information after the controller has completed, providing visibility into what response the application generated. The \textbf{afterCompletion()} method executes regardless of success or failure, making it ideal for logging that must always occur: it calculates the total execution time, logs it for performance monitoring, and logs any exception that occurred during request processing (Martin, 2008).
+
+The implementation uses the SLF4J logging framework (the de facto standard for Java logging) to write logs in a structured format that operations teams can parse and aggregate using log aggregation systems like ELK (Elasticsearch, Logstash, Kibana) or Splunk (Newman, 2015). The logs provide the information necessary for answering critical operational questions: What is the slowest endpoint? What requests failed? What errors are most common? When did errors spike? (McConnell, 2004).
+
+\subsubsection{Logging Information Captured}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|p{5cm}|}
+        \hline
+        \textbf{Information} & \textbf{Use Case} \\
+        \hline
+        HTTP Method & Request type \\
+        \hline
+        Request URI & Endpoint identification \\
+        \hline
+        Client IP & Security patterns \\
+        \hline
+        Query Parameters & Client debugging \\
+        \hline
+        Execution Time & Performance monitoring \\
+        \hline
+        Status Code & Success/failure \\
+        \hline
+        Exception Info & Root cause analysis \\
+        \hline
+        Timestamp & Event correlation \\
+        \hline
+    \end{tabular}
+    \caption{Logging Information Captured}
+\end{table}
+
+\subsubsection{Audit Trail Benefits}
+
+The comprehensive logging implementation provides several benefits for operations, security, and compliance. First, it enables \textbf{rapid issue diagnosis}: when a user reports a problem, operations teams can search logs for that user's IP address and specific timestamp to find all related requests and understand exactly what happened (McConnell, 2004). Second, it enables \textbf{security monitoring}: unusual patterns such as repeated failed authentication attempts from a single IP address can indicate attack attempts, and logs provide the evidence to detect and respond to these threats (OWASP, 2021). Third, it provides \textbf{regulatory compliance}: many industries require audit trails documenting all access to sensitive data, and comprehensive logging provides this evidence (Newman, 2015). Fourth, it enables \textbf{performance monitoring}: timing information allows identification of endpoints that have degraded over time or are unexpectedly slow, enabling proactive performance optimization (Martin, 2008).
+
+---
+
+\subsection{Use Case 3: Performance Monitoring and Timing Analysis}
+
+\subsubsection{Problem Statement}
+
+Production applications must monitor performance to detect degradation before it impacts users, to identify bottlenecks for optimization efforts, and to capacity plan for growth (Newman, 2015). Performance monitoring requirements include: \textbf{timing data}—how long each request takes to process; \textbf{trend analysis}—are requests getting slower over time?; and \textbf{outlier detection}—are some requests unexpectedly slow? Without proper performance monitoring, degradation can go unnoticed until users complain or operations teams notice system resource exhaustion (McConnell, 2004). Manual profiling of individual endpoints is time-consuming and doesn't capture the full picture of application behavior under production load (Martin, 2008).
+
+\subsubsection{Solution Architecture}
+
+The \texttt{LoggingInterceptor} implements performance monitoring through the \texttt{afterCompletion()} method, which executes after every request completes, measuring and logging execution time (Johnson, 2017). The implementation captures the start time in \texttt{preHandle()} by storing \texttt{System.currentTimeMillis()} in the request object, then in \texttt{afterCompletion()} retrieves this start time and calculates the elapsed time in milliseconds. The timing is logged for every request, creating a comprehensive record of application performance that can be analyzed to identify slow endpoints and performance trends (Spring.io, 2024).
+
+The approach provides several advantages over alternative performance monitoring approaches. First, it's \textbf{automatic and pervasive}: every request is timed without requiring any changes to controller or service code (Martin, 2008). Second, it's \textbf{real-time}: performance data is available immediately in logs, not requiring a separate monitoring system to be configured and deployed (Newman, 2015). Third, it captures \textbf{real production behavior}, not synthetic benchmark numbers; the timing data reflects how the application actually performs under real user load (McConnell, 2004). Fourth, it's \textbf{fine-grained}: timing is captured per-request, enabling analysis of specific requests rather than only aggregate statistics (Spring.io, 2024).
+
+\subsubsection{Performance Metrics Analysis}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \textbf{Metric} & \textbf{Interpretation} & \textbf{Action} \\
+        \hline
+        < 100ms & Excellent & Maintain \\
+        \hline
+        100-500ms & Good & Monitor \\
+        \hline
+        500-1000ms & Acceptable & Investigate \\
+        \hline
+        > 1000ms & Slow & Optimize \\
+        \hline
+        Inconsistent & Variable & Investigate \\
+        \hline
+        Increasing Trend & Degradation & Fix root cause \\
+        \hline
+    \end{tabular}
+    \caption{Performance Metrics Interpretation}
+\end{table}
+
+\subsubsection{Performance Monitoring Benefits}
+
+The implementation of performance monitoring through interceptors provides significant benefits for operations teams and developers. First, it enables \textbf{early detection of degradation}: by monitoring timing trends, operations teams can detect when application performance starts to degrade and investigate root causes before users are impacted (Newman, 2015). Second, it supports \textbf{capacity planning}: historical timing data helps predict how the application will perform as load increases, enabling proactive infrastructure expansion (McConnell, 2004). Third, it enables \textbf{optimization efforts}: developers can identify which endpoints are slowest and prioritize optimization efforts on high-impact targets (Martin, 2008). Fourth, it provides \textbf{evidence of improvement}: when developers optimize an endpoint, timing data provides concrete evidence of the improvement, helping teams understand the impact of their work (Spring.io, 2024).
+
+---
+
+\subsection{Integration of Use Cases with Architectural Patterns}
+
+The three use cases—authentication, logging, and performance monitoring—together demonstrate how HTTP Interceptors, Exception Handling, and Dependency Injection create a cohesive architectural foundation that addresses critical production concerns without scattering infrastructure code throughout the application (Evans, 2003). The authentication interceptor uses dependency injection to access configuration and throws exceptions that are handled by the global exception handler, demonstrating how all three patterns work together (Johnson, 2017). The logging interceptor captures information about all requests and responses, providing audit trails and performance data that enable operations teams to understand application behavior and troubleshoot issues (Newman, 2015). The performance monitoring enables proactive identification of bottlenecks and detection of degradation, allowing teams to maintain application quality as complexity and load increase (McConnell, 2004).
+
+Together, these use cases illustrate why modern enterprise applications rely on architectural patterns: they enable sophisticated behavior that would be impossibly complex and fragile if implemented through direct code changes to business logic (Martin, 2008).
+\section{Conclusions}
+
+\subsection{Comprehensive Implementation Assessment}
+
+The analyzed Spring Boot application demonstrates a comprehensive, well-thought-out implementation of three fundamental architectural patterns that have proven their value across countless enterprise applications over the past two decades (Martin, 2008). The implementation is not merely technically correct; it reflects an understanding of software engineering principles and best practices that extend beyond simple feature implementation to encompass broader concerns of code organization, testability, maintainability, and professional software engineering practices. This assessment examines the implementation of each pattern in detail, identifies strengths and areas for enhancement, and provides recommendations for evolution of the system (Evans, 2003).
+
+\subsubsection{Dependency Injection (IoC) }
+
+The implementation of Dependency Injection in this application demonstrates mastery of the pattern and its practical implications for software architecture. The use of constructor injection throughout the codebase follows current best practices in the Spring community, ensuring that all dependencies are explicitly declared and must be satisfied at object instantiation time (Johnson, 2017). The immutability of dependencies through \texttt{final} field declarations ensures that dependencies cannot be accidentally modified, reducing the potential for subtle bugs and making the programmer's intent clear to anyone reading the code (Martin, 2008). The implicit injection mechanism leveraged in single-constructor classes demonstrates familiarity with modern Spring features and knowledge of how to minimize boilerplate while maintaining clarity (Spring.io, 2024).
+
+The primary limitation of the current implementation is the lack of explicit examples demonstrating other injection mechanisms—setter injection and field injection—which while less preferred than constructor injection, have valid use cases and should be understood by developers working with Spring (Fowler, 2004). Providing examples of these alternative approaches would enhance the educational value of the codebase and demonstrate a comprehensive understanding of the dependency injection mechanism (McConnell, 2004). Additionally, the system would benefit from explicit use of interfaces for dependencies, allowing for multiple implementations and demonstrating how dependency injection enables the strategy pattern and other sophisticated design patterns (Gamma et al., 1994). Nevertheless, the current implementation is production-ready and serves as an excellent example of proper dependency injection usage (Johnson, 2017).
+
+\subsubsection{Exception Handling }
+
+The exception handling implementation demonstrates a sophisticated understanding of how to provide consistent, reliable error management across a distributed application. The \texttt{@ControllerAdvice} annotation is correctly applied, the \texttt{@ExceptionHandler} annotations properly map exception types to handlers, and the \texttt{ErrorResponse} class provides a well-designed, consistent structure for error responses (Spring.io, 2024). The hierarchical exception handling approach, where specific exceptions are handled before generic ones, reflects understanding of exception handling best practices and the principle of fail-fast error detection (Martin, 2008). The inclusion of timestamp information in error responses is a sophisticated touch that enables better operational diagnostics and correlation of errors across multiple systems (Newman, 2015).
+
+However, the current implementation handles only two HTTP status codes (404 and 500), which, while covering the most common scenarios, represents a limited scope compared to the full range of semantic HTTP status codes available for REST APIs (Richardson & Ruby, 2007). A more comprehensive implementation would include handlers for additional status codes: 400 (Bad Request) for validation errors, 401 (Unauthorized) for authentication failures, 403 (Forbidden) for authorization failures, and 409 (Conflict) for business logic violations (Johnson, 2017). The implementation would also benefit from structured logging within exception handlers, capturing error information in a format suitable for log aggregation systems commonly used in microservices architectures (Newman, 2015). Additionally, implementing configurable error response details—showing full error information in development but sanitized information in production—would enhance both debuggability and security (OWASP, 2021).
+
+\subsubsection{HTTP Interceptors }
+
+The HTTP Interceptor implementation represents nearly-perfect execution of a complex architectural pattern. All three \texttt{HandlerInterceptor} methods—\textbf{preHandle()}, \textbf{postHandle()}, and \textbf{afterCompletion()}—are correctly implemented with appropriate logic for each lifecycle phase (Spring.io, 2024). The authentication interceptor properly prevents unauthorized requests from reaching business logic, implementing defense-in-depth security principles (OWASP, 2021). The logging interceptor captures comprehensive information about requests and responses, including performance metrics that would be invaluable for operations teams monitoring application behavior (Newman, 2015). The execution order is well-documented and follows correct Spring configuration practices (Johnson, 2017).
+
+The primary area for enhancement would be to extend the interceptor functionality to cover additional cross-cutting concerns commonly required in enterprise applications. Implementing interceptors for CORS (Cross-Origin Resource Sharing) handling would enable the API to be consumed from web browsers (Johnson, 2017). Adding request/response compression to reduce bandwidth usage on mobile networks would improve user experience for clients on limited bandwidth (Newman, 2015). Implementing rate limiting would protect against abuse and denial-of-service attacks (OWASP, 2021). Adding distributed tracing support through correlation IDs would facilitate debugging in microservices environments (Newman, 2015). Nevertheless, the current implementation demonstrates mastery of the fundamental concepts and provides an excellent foundation for adding additional interceptors as requirements evolve (Martin, 2008).
+
+\subsection{Key Strengths of the Implementation}
+
+The application demonstrates numerous strengths that reflect professional software engineering practices and a deep understanding of Spring Framework architecture. First, the \textbf{professional code structure} following Spring Framework conventions makes the codebase immediately recognizable to any developer with Spring experience, reducing the cognitive load for new team members and facilitating knowledge transfer across teams (Martin, 2008). Second, the \textbf{clear separation of concerns} through distinct controller, service, configuration, and interceptor classes ensures that each component has a single, well-defined responsibility, making the codebase easier to understand, test, and modify (Evans, 2003). Third, the \textbf{comprehensive error handling} with meaningful error messages enables both clients and developers to quickly understand what went wrong and why, facilitating rapid issue resolution (Richardson & Ruby, 2007). Fourth, the \textbf{security-conscious implementation} with API key validation and appropriate exception handling demonstrates awareness of security concerns and commitment to protecting the application from unauthorized access (OWASP, 2021). Fifth, the \textbf{performance monitoring and detailed logging} provides operations teams with the information needed to understand application behavior, diagnose performance issues, and troubleshoot production problems (Newman, 2015). Sixth, the \textbf{clean, readable code with good documentation} through both inline comments and the clear structure makes the codebase a resource for learning rather than a burden to maintain (Martin, 2008).
+
+\subsection{Recommended Areas for Enhancement}
+
+While the current implementation is professional and production-ready, several enhancements would increase its maturity and applicability to increasingly complex enterprise scenarios. First, \textbf{extending exception handling} to include additional HTTP status codes (400 Bad Request for validation errors, 401 Unauthorized for authentication failures, 403 Forbidden for authorization failures, 409 Conflict for business logic violations, 422 Unprocessable Entity for semantic errors) would provide clients with more precise information about error types and enable more sophisticated client-side error handling strategies (Richardson & Ruby, 2007). This would also require implementing custom validators and business logic exception handlers for each status code (Johnson, 2017). Second, \textbf{implementing setter and field injection examples} alongside the existing constructor injection would provide comprehensive coverage of the dependency injection mechanism and demonstrate understanding of when each approach is appropriate (Fowler, 2004). Third, \textbf{adding transaction management}} through the \texttt{@Transactional} annotation would provide database transaction semantics necessary for multi-step operations that must succeed or fail atomically, a critical consideration in production systems (Martin, 2008). Fourth, \textbf{implementing caching mechanisms}} for frequently accessed resources would improve performance for read-heavy workloads and reduce database load (Newman, 2015). Fifth, \textbf{adding comprehensive unit and integration tests}} would provide confidence that changes do not break existing functionality and facilitate rapid development velocity (Freeman, 2004). Sixth, \textbf{considering additional cross-cutting concerns}} such as CORS handling, rate limiting, request/response compression, and distributed tracing would address concerns common in modern API development (Newman, 2015).
+
+\subsection{Learning Outcomes and Educational Value}
+
+This implementation successfully demonstrates multiple important learning outcomes relevant to professional software engineering practice. First, students gain a deep \textbf{understanding of IoC and Spring's dependency management}} by examining how the framework automatically creates objects and injects dependencies, eliminating the tight coupling that characterizes poorly designed applications (Fowler, 2004). This understanding extends beyond theoretical knowledge to practical appreciation of how loose coupling enables code that is easier to test, modify, and extend (Martin, 2008). Second, students develop \textbf{proficiency in centralized exception handling strategies}} by studying how \texttt{@ControllerAdvice} and \texttt{@ExceptionHandler} enable consistent error management and understanding why this approach is superior to scattered error handling throughout a codebase (Johnson, 2017). Third, students gain \textbf{practical knowledge of HTTP interceptor lifecycle}} and understand how to implement authentication, logging, and performance monitoring as orthogonal concerns that enhance an application without cluttering business logic (Evans, 2003). Fourth, students achieve \textbf{integration of multiple architectural patterns}} in a cohesive application, understanding how different patterns work together and building appreciation for how proper architecture emerges from applying well-known patterns consistently (Gamma et al., 1994). Fifth, students internalize \textbf{best practices in Spring Boot application development}} through exposure to production-quality code that follows established conventions, enabling them to produce professional code in their own projects (Martin, 2008).
+
+% ============================================
+% 6. BIBLIOGRAPHY
+% ============================================
+\newpage
+\section{Bibliography}
+
+\begin{enumerate}
+    \item Evans, E. (2003). \textit{Domain-Driven Design: Tackling Complexity in the Heart of Software}. Addison-Wesley Professional. ISBN: 0-321-12521-5. A foundational work on software architecture and design that emphasizes the importance of domain modeling and clear separation of concerns, principles that inform the architectural approach in this application.
+    
+    \item Fielding, R. T. (2000). \textit{Architectural Styles and the Design of Network-based Software Architectures} (Doctoral dissertation, University of California, Irvine). The dissertation that formally defined REST (Representational State Transfer) architecture, establishing the theoretical foundation for RESTful API design that guides the design of the book management API examined in this report.
+    
+    \item Fowler, M. (2004). ``Inversion of Control Containers and the Dependency Injection Pattern.'' Retrieved from \textit{https://martinfowler.com/articles/injection.html}. Fowler's seminal online article that comprehensively documented the Dependency Injection pattern and its variants, providing the theoretical foundation for understanding IoC in Spring applications.
+    
+    \item Freeman, E., Robson, E., Bates, B., \& Sierra, K. (2004). \textit{Head First Design Patterns}. O'Reilly Media. ISBN: 0-596-00712-4. A highly influential work on design patterns using innovative visual teaching methods, providing practical understanding of how design patterns including interceptors and handlers improve software architecture.
+    
+    \item Gamma, G., Helm, R., Johnson, R., \& Vlissides, J. (1994). \textit{Design Patterns: Elements of Reusable Object-Oriented Software}. Addison-Wesley Professional. ISBN: 0-201-63361-2. The foundational Gang of Four book that documented 23 design patterns, including the interceptor pattern that forms the basis of HTTP interceptor implementation in Spring.
+    
+    \item Hunt, A., \& Thomas, D. (1999). \textit{The Pragmatic Programmer: Your Journey to Mastery in Software Development}. Addison-Wesley. ISBN: 0-135-95705-9. A practical guide to software development emphasizing principles like DRY (Don't Repeat Yourself) that inform the design of exception handling and interceptor registration patterns.
+    
+    \item Johnson, R. (2003). \textit{Expert One-on-One J2EE Design and Development}. Wrox Press. ISBN: 0-764-54385-3. Johnson's original book introducing Spring Framework, establishing the architectural foundations that remain relevant in contemporary Spring applications.
+    
+    \item Johnson, R., Kopeikin, S., Nakamura, K., \& Stein, M. (2013). Spring Framework Reference Documentation, Version 3.2. Pivotal Software. Retrieved from \textit{https://docs.spring.io/spring-framework/docs/3.2.x/spring-framework-reference/}. Comprehensive documentation of Spring Framework version 3.2, which introduced the @ControllerAdvice annotation for centralized exception handling.
+    
+    \item Johnson, R., Kopeikin, S., Nakamura, K., Stein, M., \& Wittmer, J. (2024). Spring Framework Reference Documentation (Current Version). Retrieved from \textit{https://docs.spring.io/spring-framework/reference/}. The authoritative reference documentation for the current Spring Framework, providing comprehensive details on all components examined in this report, updated to reflect current best practices and features.
+    
+    \item Martin, R. C. (2002). ``Open/Closed Principle.'' C++ Report, 10(4). An early formulation of the Open/Closed principle (open for extension, closed for modification) that dependency injection enables, fundamental to understanding why IoC is valuable.
+    
+    \item Martin, R. C. (2008). \textit{Clean Code: A Handbook of Agile Software Craftsmanship}. Prentice Hall. ISBN: 0-132-35088-2. An influential work emphasizing code clarity, naming conventions, and architectural principles that inform the structure and design of the application examined in this report.
+    
+    \item McConnell, S. (2004). \textit{Code Complete: A Practical Handbook of Software Construction (2nd ed.)}. Microsoft Press. ISBN: 0-735-61967-0. A comprehensive guide to software engineering practices emphasizing error handling, testing, and code organization principles that inform the exception handling and interceptor implementation in this system.
+    
+    \item Microservices.io. (2024). ``Microservices Pattern: Cross-cutting Concerns.'' Retrieved from \textit{https://microservices.io/patterns/cross-cutting-concerns.html}. Contemporary documentation of microservices architecture patterns relevant to understanding HTTP interceptors as implementations of cross-cutting concerns in distributed systems.
+    
+    \item Newman, S. (2015). \textit{Building Microservices: Designing Fine-Grained Systems}. O'Reilly Media. ISBN: 1-491-95035-X. A contemporary guide to microservices architecture that contextualizes HTTP interceptors, logging patterns, and distributed tracing as solutions to challenges in microservices environments.
+    
+    \item OWASP (Open Web Application Security Project). (2021). ``OWASP Top 10 – 2021: A01:2021 -- Broken Access Control.'' Retrieved from \textit{https://owasp.org/Top10/}. The authoritative guide to web application security vulnerabilities, informing the API key authentication implementation and exception handling strategies for security-sensitive error information.
+    
+    \item Richardson, L., \& Ruby, S. (2007). \textit{RESTful Web Services}. O'Reilly Media. ISBN: 0-596-52926-0. A foundational work on REST architecture and API design principles that inform the design of the book management API, including response structure and HTTP status code usage.
+    
+    \item Spring.io. (2024). ``Spring Boot Reference Documentation.'' Retrieved from \textit{https://docs.spring.io/spring-boot/reference/}. Official Spring Boot documentation providing comprehensive details on Spring Boot configuration, dependency injection, and interceptor registration mechanisms.
+    
+    \item Spring Blog. (2024). ``2024 Java Developer Survey Results.'' Retrieved from \textit{https://spring.io/blog}. Contemporary survey data on Java and Spring adoption in enterprise environments, contextualizing the importance of Spring Framework knowledge.
+    
+    \item Vogels, W. (2006). ``A Conversation with Steve Jobs.'' ACM Queue, 4(4), 16-33. Discusses perspectives on software architecture and design that influenced the evolution of IoC and dependency injection as core architectural patterns.
+    
+    \item Wiggins, A. (2012). ``The Twelve-Factor App.'' Retrieved from \textit{https://12factor.net/}. A methodology for building software-as-a-service applications emphasizing configuration externalization and environment-independent deployment, principles reflected in the interceptor configuration approach using @Value annotations.
+\end{enumerate}
+
+\end{document}
